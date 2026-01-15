@@ -1,5 +1,6 @@
+require('dotenv').config();
 const express = require('express');
-const Anthropic = require('@anthropic-ai/sdk');
+const { GoogleGenerativeAI } = require('@google/generative-ai');
 const fs = require('fs');
 const path = require('path');
 
@@ -20,10 +21,8 @@ try {
     process.exit(1);
 }
 
-// Initialize Anthropic client
-const anthropic = new Anthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY || process.env.CLAUDE_API_KEY
-});
+// Initialize Gemini client
+const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || '');
 
 // Build system prompt from config
 function buildSystemPrompt() {
@@ -69,32 +68,55 @@ app.post('/api/chat', async (req, res) => {
         }
 
         // Check for API key
-        if (!process.env.ANTHROPIC_API_KEY && !process.env.CLAUDE_API_KEY) {
+        if (!process.env.GEMINI_API_KEY) {
             return res.status(500).json({
-                error: 'API key not configured. Please set ANTHROPIC_API_KEY or CLAUDE_API_KEY in Secrets.'
+                error: 'API key not configured. Please set GEMINI_API_KEY in Secrets.'
             });
         }
 
-        // Build messages array
-        const messages = [
-            ...history,
-            { role: 'user', content: message }
-        ];
-
-        // Call Claude API
-        const response = await anthropic.messages.create({
-            model: 'claude-3-5-sonnet-20241022',
-            max_tokens: 1024,
-            system: buildSystemPrompt(),
-            messages: messages
+        // Initialize model
+        const model = genAI.getGenerativeModel({
+            model: "gemini-2.0-flash-exp"
         });
 
-        const botResponse = response.content[0].text;
+        // Build chat history with system prompt first
+        const chatHistory = [];
+
+        // Add system prompt as first user message and model acknowledgment
+        if (history.length === 0) {
+            chatHistory.push(
+                {
+                    role: 'user',
+                    parts: [{ text: buildSystemPrompt() + "\n\n이해했으면 '알겠다냥!'이라고만 답해줘." }]
+                },
+                {
+                    role: 'model',
+                    parts: [{ text: "알겠다냥!" }]
+                }
+            );
+        }
+
+        // Add conversation history
+        history.forEach(msg => {
+            chatHistory.push({
+                role: msg.role === 'assistant' ? 'model' : 'user',
+                parts: [{ text: msg.content }]
+            });
+        });
+
+        // Start chat with history
+        const chat = model.startChat({
+            history: chatHistory
+        });
+
+        // Send message and get response
+        const result = await chat.sendMessage(message);
+        const botResponse = result.response.text();
 
         res.json({ response: botResponse });
 
     } catch (error) {
-        console.error('Error calling Claude API:', error);
+        console.error('Error calling Gemini API:', error);
         res.status(500).json({
             error: 'Failed to get response from AI',
             details: error.message

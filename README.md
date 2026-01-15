@@ -12,8 +12,8 @@
 ### 2단계: API 키 설정
 1. Repl.it의 왼쪽 사이드바에서 **🔒 Secrets** 클릭
 2. 새 Secret 추가:
-   - Key: `ANTHROPIC_API_KEY`
-   - Value: 당신의 Claude API 키 (https://console.anthropic.com/ 에서 발급)
+   - Key: `GEMINI_API_KEY`
+   - Value: 당신의 Gemini API 키 (https://aistudio.google.com/app/apikey 에서 발급)
 
 ### 3단계: 실행
 1. **Run** 버튼 클릭
@@ -150,7 +150,7 @@ npm start
 ## 문제 해결
 
 ### "API key not configured" 오류
-- Repl.it Secrets에 `ANTHROPIC_API_KEY`를 올바르게 설정했는지 확인
+- Repl.it Secrets에 `GEMINI_API_KEY`를 올바르게 설정했는지 확인
 
 ### 봇이 설정대로 말하지 않음
 - `config.json`의 `conversation_rules`를 더 구체적으로 작성

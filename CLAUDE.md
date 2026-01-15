@@ -17,8 +17,8 @@ npm start
 ```
 
 ### 환경 변수 설정
-- **Repl.it**: Secrets 탭에서 `ANTHROPIC_API_KEY` 설정
-- **로컬**: `.env` 파일 생성 후 `ANTHROPIC_API_KEY=your-key-here`
+- **Repl.it**: Secrets 탭에서 `GEMINI_API_KEY` 설정
+- **로컬**: `.env` 파일 생성 후 `GEMINI_API_KEY=your-key-here`
 
 ### 포트
 - 기본 포트: 3000
@@ -35,8 +35,8 @@ public/index.html (프론트엔드)
 server.js (백엔드)
     ↓ (config.json 읽기)
 시스템 프롬프트 생성
-    ↓ (Claude API 호출)
-Anthropic API
+    ↓ (Gemini API 호출)
+Google Gemini API
     ↓ (응답)
 사용자에게 표시
 ```
@@ -65,13 +65,13 @@ Anthropic API
   - `max_reply_length`: 답변 길이 ("짧게", "중간", "자세하게")
 
 #### 2. `server.js` (백엔드 로직)
-- **`buildSystemPrompt()`**: config.json을 읽어서 Claude에게 줄 시스템 프롬프트 자동 생성
-  - 이 함수가 config의 모든 항목을 자연어로 변환하여 Claude가 캐릭터를 연기하도록 함
+- **`buildSystemPrompt()`**: config.json을 읽어서 Gemini에게 줄 시스템 프롬프트 자동 생성
+  - 이 함수가 config의 모든 항목을 자연어로 변환하여 Gemini가 캐릭터를 연기하도록 함
   - **수정 시 주의**: config 구조가 바뀌면 이 함수도 같이 업데이트 필요
 
 - **API 엔드포인트**:
   - `GET /api/config`: 프론트엔드가 config.json 가져오기
-  - `POST /api/chat`: 사용자 메시지 + 히스토리 받아서 Claude 응답 반환
+  - `POST /api/chat`: 사용자 메시지 + 히스토리 받아서 Gemini 응답 반환
 
 - **대화 히스토리**: 프론트엔드에서 관리하여 POST 요청 시 함께 전송
 
