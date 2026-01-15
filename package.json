@@ -1,0 +1,13 @@
+{
+  "name": "configurable-ai-chatbot",
+  "version": "1.0.0",
+  "description": "Simple configurable AI chatbot - just edit config.json!",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.1",
+    "express": "^4.18.2"
+  }
+}
